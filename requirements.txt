@@ -1,0 +1,19 @@
+python-dotenv==1.0.0
+flask==2.3.3
+requests==2.31.0
+beautifulsoup4==4.12.2
+lxml==6.0.1
+ddgs==9.5.5
+newsapi-python==0.2.7
+# Added for economic and political assistant
+pandas==2.1.1
+numpy==1.26.0
+# Optional forecasting libraries (commented out to avoid breaking changes)
+# prophet==1.1.4
+# statsmodels==0.14.0
+# Added for economic and political assistant
+pandas==2.1.1
+numpy==1.26.0
+# Optional forecasting libraries (commented out to avoid breaking changes)
+# prophet==1.1.4
+# statsmodels==0.14.0

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSearch AI Assistant</title>
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --primary-hover: #0052a3;
+            --bg-color: #f7f7f8;
+            --chat-bg: #ffffff;
+            --user-msg-bg: #0066cc;
+            --user-msg-color: white;
+            --bot-msg-bg: #f7f7f8;
+            --bot-msg-color: #343541;
+            --border-color: #e5e5e5;
+            --text-color: #343541;
+            --placeholder-color: #8e8ea0;
+            --button-color: #f0f0f0;
+            --button-hover: #e0e0e0;
+            --sidebar-width: 280px;
+            --sidebar-bg: #f9f9f9;
+            --sidebar-hover: #e9e9e9;
+            --sidebar-active: #e0e0e0;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+        }
+        
+        .app-container {
+            width: 100%;
+            height: 100vh;
+        }
+        
+        .chat-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: var(--chat-bg);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chat-header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--chat-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-header-content {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .chat-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+        
+        .chat-header p {
+            font-size: 14px;
+            color: var(--placeholder-color);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 100px; /* Add padding to account for fixed input */
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .message-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInSlideUp 0.5s forwards;
+        }
+
+        @keyframes fadeInSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .user-message-container {
+            align-items: flex-end;
+            align-self: flex-end;
+            padding-right: 40px;
+        }
+
+        .bot-message-container {
+            align-items: flex-start;
+            align-self: flex-start;
+            padding-left: 40px;
+        }
+
+        .user-message {
+            background-color: var(--user-msg-bg);
+            color: var(--user-msg-color);
+            align-self: flex-end;
+            width: 60%;
+            max-width: 600px;
+        }
+
+        .bot-message {
+             background-color: var(--bot-msg-bg);
+             color: var(--bot-msg-color);
+             align-self: flex-start;
+             border: 1px solid var(--border-color);
+             width: 60%;
+             max-width: 600px;
+         }
+         
+        /* Styling for bot message content */
+        .bot-message p {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .bot-message p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .factual-basis {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9em;
+            color: #555;
+        }
+        
+        .factual-basis h4 {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .factual-basis ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        /* Heading styles */
+        .bot-message h1, .bot-message h2, .bot-message h3, 
+        .bot-message h4, .bot-message h5, .bot-message h6 {
+            margin-top: 16px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #000;
+        }
+        
+        .bot-message h1 {
+            font-size: 1.8em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+        
+        .bot-message h2 {
+            font-size: 1.5em;
+        }
+        
+        .bot-message h3 {
+            font-size: 1.3em;
+        }
+        
+        .bot-message h4 {
+            font-size: 1.2em;
+        }
+        
+        .bot-message h5, .bot-message h6 {
+            font-size: 1.1em;
+        }
+        
+        /* List styles */
+        .bot-message ul, .bot-message ol {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+        
+        .bot-message ul {
+            list-style-type: disc;
+        }
+        
+        .bot-message ol {
+            list-style-type: decimal;
+        }
+        
+        .bot-message li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+            display: list-item;
+        }
+        
+        .bot-message li:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--chat-bg);
+            position: fixed; /* Fix the input at the bottom */
+            bottom: 0;
+            width: 100%; /* Full width since there's no sidebar */
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05); /* Add shadow to the top */
+            right: 0;
+        }
+
+        .chat-input {
+            display: flex;
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            padding: 15px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+            color: var(--text-color);
+            background-color: var(--chat-bg);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-input input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+        }
+
+        .chat-input button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .chat-input button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .loading-dots {
+            display: inline-block;
+        }
+
+        .loading-dots span {
+            animation: loading 1.4s infinite;
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--placeholder-color);
+            margin: 0 2px;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes loading {
+            0%, 80%, 100% { transform: scale(0); opacity: 0; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .error {
+            color: #e53e3e;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fff5f5;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        /* Styling for lists and points in bot messages */
+        .bot-message ul, .bot-message ol {
+            margin-left: 20px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .bot-message li {
+            margin-bottom: 5px;
+        }
+        
+        .bot-message p {
+            margin-bottom: 10px;
+        }
+        
+        .bot-message h1, .bot-message h2, .bot-message h3 {
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .message-sender {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            width: 100%;
+        }
+        
+        .user-message-container .message-sender {
+            text-align: right;
+            padding-right: 10px;
+        }
+        
+        .bot-message-container .message-sender {
+            text-align: left;
+            padding-left: 10px;
+        }
+
+        .loading-message {
+            background-color: var(--bot-msg-bg);
+            color: var(--bot-msg-color);
+            align-self: flex-start;
+            border: 1px solid var(--border-color);
+            padding: 15px 20px;
+            border-radius: 8px;
+            width: 60%;
+            max-width: 600px;
+            word-wrap: break-word;
+            line-height: 1.5;
+            position: relative;
+        }
+
+
+
+        .chat-actions {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-header-content">
+                    <h1>WebSearch AI Assistant</h1>
+                    <p>Ask me anything for a helpful, informative response based on current web information!</p>
+                </div>
+                <div class="chat-actions">
+    
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+            </div>
+            
+            <div class="error" id="error">An error occurred. Please try again.</div>
+            
+            <div class="chat-input-container">
+                <div class="chat-input">
+                    <input type="text" id="userInput" placeholder="Ask me anything for accurate, fact-based answers..." />
+                    <button id="sendButton">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chatMessages');
+            const userInput = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const error = document.getElementById('error');
+            
+            // Track current conversation ID
+            let currentConversationId = null;
+            // Store all conversations
+            let conversations = [];
+
+            // Function to generate a unique ID
+            function generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+
+            // Function to create a new conversation - simplified as sidebar is removed
+            function createNewConversation() {
+                const id = generateId();
+                const conversation = {
+                    id: id,
+                    title: 'New Conversation',
+                    messages: [],
+                    createdAt: new Date()
+                };
+
+                conversations.push(conversation);
+                currentConversationId = id;
+
+                // Clear chat messages
+                chatMessages.innerHTML = '';
+
+                // Add initial bot message with a slight delay for animation
+                // We'll add the initial message only after the server history is cleared
+                fetch('/api/clear-history', {
+                    method: 'POST',
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        console.log('Server chat history cleared.');
+                        // Now add the initial message
+                        setTimeout(() => {
+                            addMessage("Hello! I'm the WebSearch AI Assistant. How can I help you today?", false);
+                        }, 500);
+                    } else {
+                        console.error('Error clearing server chat history:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Network error clearing server chat history:', error);
+                });
+
+                return conversation;
+            }
+
+            // Conversation list update function removed as sidebar is no longer present
+
+            // Function to load a conversation - simplified as sidebar is removed
+            function loadConversation(id) {
+                const conversation = conversations.find(c => c.id === id);
+                if (!conversation) return;
+                
+                // If we're already on this conversation, don't reload it
+                if (currentConversationId === id) return;
+                
+                // Store the new conversation ID but don't update currentConversationId yet
+                // This prevents race conditions during the async fetch operation
+                const newConversationId = id;
+
+                // Clear chat messages
+                chatMessages.innerHTML = '';
+
+                // Clear server-side chat history first
+                fetch('/api/clear-history', {
+                    method: 'POST',
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        console.log('Server chat history cleared before loading conversation.');
+                        
+                        // Set the current conversation ID only after server history is cleared
+                        // This prevents race conditions with other operations
+                        currentConversationId = newConversationId;
+                        
+                        // Now add all messages from the conversation
+                        conversation.messages.forEach(msg => {
+                            addMessage(msg.content, msg.role === 'user', false);
+                        });
+                    } else {
+                        console.error('Error clearing server chat history:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Network error clearing server chat history:', error);
+                });
+            }
+
+            // Function to add a message to the chat
+            function addMessage(message, isUser) {
+                const messageContainer = document.createElement('div');
+                messageContainer.classList.add('message-container');
+                messageContainer.classList.add(isUser ? 'user-message-container' : 'bot-message-container');
+
+                const senderDiv = document.createElement('div');
+                senderDiv.classList.add('message-sender');
+                senderDiv.textContent = isUser ? 'You' : 'WebSearch AI';
+                messageContainer.appendChild(senderDiv);
+
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+
+                if (isUser) {
+                    messageDiv.textContent = message;
+                    messageContainer.appendChild(messageDiv);
+                    chatMessages.appendChild(messageContainer);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                } else {
+                    messageContainer.appendChild(messageDiv);
+                    chatMessages.appendChild(messageContainer);
+                    // Apply formatting directly without typing animation
+                    const formattedContent = formatBotResponse(message);
+                    messageDiv.innerHTML = formattedContent;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+
+                // Add message to current conversation
+                if (currentConversationId) {
+                    const conversation = conversations.find(c => c.id === currentConversationId);
+                    if (conversation) {
+                        // Add message to the local conversation object
+                        conversation.messages.push({
+                            role: isUser ? 'user' : 'assistant',
+                            content: message
+                        });
+
+                        // Store message content as title (no longer needed for display but kept for data structure)
+                        if (isUser && conversation.messages.filter(m => m.role === 'user').length === 1) {
+                            conversation.title = message.substring(0, 30) + (message.length > 30 ? '...' : '');
+                        }
+                        
+                        // Note: We don't need to update server history here as it's handled by the sendMessage function
+                        // for user messages, and the server response already includes the bot's reply
+                    }
+                }
+            }
+
+            // Typing animation removed as per requirement
+
+            // Function to add a loading message
+            function addLoadingMessage() {
+                const loadingContainer = document.createElement('div');
+                loadingContainer.classList.add('message-container', 'bot-message-container');
+                loadingContainer.id = 'loading-indicator';
+
+                const senderDiv = document.createElement('div');
+                senderDiv.classList.add('message-sender');
+                senderDiv.textContent = 'WebSearch AI';
+                loadingContainer.appendChild(senderDiv);
+
+                const loadingDiv = document.createElement('div');
+                loadingDiv.classList.add('loading-message');
+                loadingDiv.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+                
+                loadingContainer.appendChild(loadingDiv);
+                chatMessages.appendChild(loadingContainer);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Function to remove the loading message
+            function removeLoadingMessage() {
+                const loadingIndicator = document.getElementById('loading-indicator');
+                if (loadingIndicator) {
+                    loadingIndicator.remove();
+                }
+            }
+
+            // Function to format bot responses with point-wise structure
+            function formatBotResponse(text) {
+                // Check if the message contains a factual basis section
+                const parts = text.split('---\nFACTUAL BASIS:');
+                
+                if (parts.length > 1) {
+                    // Format the main response part
+                    let mainResponse = formatTextPart(parts[0]);
+                    
+                    // Format the factual basis section
+                    let factualBasis = parts[1].trim();
+                    // Convert bullet points to HTML list items
+                    factualBasis = factualBasis.replace(/^\s*\*\s*(.+)$/gm, '<li>$1</li>');
+                    factualBasis = factualBasis.replace(/^\s*-\s*(.+)$/gm, '<li>$1</li>');
+                    factualBasis = factualBasis.replace(/^\s*•\s*(.+)$/gm, '<li>$1</li>');
+                    
+                    // If no list items were created, wrap in paragraph tags
+                    if (!factualBasis.includes('<li>')) {
+                        factualBasis = '<p>' + factualBasis.replace(/\n\n/g, '</p><p>') + '</p>';
+                    } else {
+                        factualBasis = '<ul>' + factualBasis + '</ul>';
+                    }
+                    
+                    // Combine both parts with proper formatting
+                    return `${mainResponse}<div class="factual-basis"><h4>FACTUAL BASIS:</h4>${factualBasis}</div>`;
+                } else {
+                    // No factual basis section, just format the whole message
+                    return formatTextPart(text);
+                }
+            }
+            
+            // Helper function to format text with HTML
+            function formatTextPart(text) {
+                // Convert paragraphs to proper HTML paragraphs
+                let formattedText = text.replace(/\n\n/g, '</p><p>');
+                
+                // Convert headings (# Heading, ## Heading, etc.)
+                formattedText = formattedText.replace(/^(#{1,6})\s+(.+)$/gm, function(match, hashes, content) {
+                    const level = hashes.length;
+                    return `<h${level}>${content}</h${level}>`;
+                });
+                
+                // Convert numbered lists (1. Item, 2. Item, etc.)
+                formattedText = formattedText.replace(/^(\d+\.\s+)(.+)$/gm, '<li>$2</li>');
+                formattedText = formattedText.replace(/(<li>.*?<\/li>)(\s*<li>)/g, '$1$2');
+                
+                // Properly wrap numbered lists in <ol> tags
+                let hasNumberedList = formattedText.includes('<li>');
+                if (hasNumberedList) {
+                    // Find all sequences of <li> tags
+                    formattedText = formattedText.replace(/(<li>.*?<\/li>)(\s*<li>.*?<\/li>)*/g, '<ol>$&</ol>');
+                    // Fix any duplicate or nested list tags
+                    formattedText = formattedText.replace(/<\/ol>\s*<ol>/g, '');
+                    formattedText = formattedText.replace(/<ol>\s*<ol>/g, '<ol>');
+                    formattedText = formattedText.replace(/<\/ol>\s*<\/ol>/g, '</ol>');
+                }
+                
+                // Convert bullet points (- Item, * Item, etc.)
+                formattedText = formattedText.replace(/^([\-\*]\s+)(.+)$/gm, '<li>$2</li>');
+                formattedText = formattedText.replace(/(<li>.*?<\/li>)(\s*<li>)/g, '$1$2');
+                
+                // Properly wrap bullet points in <ul> tags
+                let hasBulletList = formattedText.includes('<li>');
+                if (hasBulletList) {
+                    // Find all sequences of bullet <li> tags
+                    formattedText = formattedText.replace(/(<li>.*?<\/li>)(\s*<li>.*?<\/li>)*/g, '<ul>$&</ul>');
+                    // Fix any duplicate or nested list tags
+                    formattedText = formattedText.replace(/<\/ul>\s*<ul>/g, '');
+                    formattedText = formattedText.replace(/<ul>\s*<ul>/g, '<ul>');
+                    formattedText = formattedText.replace(/<\/ul>\s*<\/ul>/g, '</ul>');
+                }
+                
+                // Wrap in paragraph if not already
+                if (!formattedText.startsWith('<p>') && 
+                    !formattedText.startsWith('<h') && 
+                    !formattedText.startsWith('<ul') && 
+                    !formattedText.startsWith('<ol')) {
+                    formattedText = '<p>' + formattedText;
+                }
+                if (!formattedText.endsWith('</p>') && 
+                    !formattedText.endsWith('</h1>') && 
+                    !formattedText.endsWith('</h2>') && 
+                    !formattedText.endsWith('</h3>') && 
+                    !formattedText.endsWith('</h4>') && 
+                    !formattedText.endsWith('</h5>') && 
+                    !formattedText.endsWith('</h6>') && 
+                    !formattedText.endsWith('</ul>') && 
+                    !formattedText.endsWith('</ol>')) {
+                    formattedText = formattedText + '</p>';
+                }
+                
+                return formattedText;
+            }
+
+            // Function to send a message to the API
+            async function sendMessage(message) {
+                // Show loading indicator
+                addLoadingMessage();
+                error.style.display = 'none';
+                
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ message })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // Hide loading indicator
+                    removeLoadingMessage();
+                    
+                    if (data.status === 'success') {
+                        // Add bot response to chat without typing animation
+                        addMessage(data.response, false);
+                    } else {
+                        // Show error message
+                        error.textContent = data.message || 'An error occurred. Please try again.';
+                        error.style.display = 'block';
+                    }
+                } catch (err) {
+                    // Hide loading indicator and show error
+                    removeLoadingMessage();
+                    error.textContent = 'Network error. Please check your connection and try again.';
+                    error.style.display = 'block';
+                    console.error('Error:', err);
+                }
+            }
+
+            // Function to clear chat history
+            // async function clearChat() {
+            //     try {
+            //         const response = await fetch('/api/clear-history', {
+            //             method: 'POST',
+            //             headers: {
+            //                 'Content-Type': 'application/json'
+            //             }
+            //         });
+            //         
+            //         const data = await response.json();
+            //         
+            //         if (data.status === 'success') {
+            //             // Create a new conversation
+            //             createNewConversation();
+            //         } else {
+            //             // Show error message
+            //             error.textContent = data.message || 'An error occurred while clearing chat history.';
+            //             error.style.display = 'block';
+            //         }
+            //     } catch (err) {
+            //         error.textContent = 'Network error. Please check your connection and try again.';
+            //         error.style.display = 'block';
+            //         console.error('Error:', err);
+            //     }
+            // }
+
+            // Event listener for send button
+            sendButton.addEventListener('click', function() {
+                const message = userInput.value.trim();
+                if (message) {
+                    // Make sure we have a current conversation
+                    if (!currentConversationId) {
+                        createNewConversation();
+                    }
+                    
+                    // Add user message to chat
+                    addMessage(message, true);
+                    // Clear input field
+                    userInput.value = '';
+                    // Send message to API
+                    sendMessage(message);
+                }
+            });
+
+            // Event listener for Enter key
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendButton.click();
+                }
+            });
+
+            // Event listener for clear chat button
+            // clearChatButton.addEventListener('click', clearChat);
+            
+            // New chat button event listener removed as sidebar is no longer present
+            
+            // Focus input field on page load
+            userInput.focus();
+
+            // Initialize: either load chat history or create a new conversation
+            const chatHistory = {{ chat_history|tojson|safe }};
+            if (chatHistory && chatHistory.length > 0) {
+                // Create a conversation from the chat history
+                const conversation = {
+                    id: generateId(),
+                    title: 'Previous Conversation',
+                    messages: chatHistory.map(msg => ({
+                        role: msg.role,
+                        content: msg.content
+                    })),
+                    createdAt: new Date()
+                };
+                
+                conversations.push(conversation);
+                currentConversationId = conversation.id;
+                
+                // Clear server-side chat history first to ensure synchronization
+                fetch('/api/clear-history', {
+                    method: 'POST',
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        console.log('Server chat history cleared before initializing.');
+                        
+                        // Add messages from chat history
+                        chatHistory.forEach(msg => {
+                            addMessage(msg.content, msg.role === 'user', false);
+                        });
+                        
+                        // Conversation list update removed as sidebar is no longer present
+                    } else {
+                        console.error('Error clearing server chat history:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Network error clearing server chat history:', error);
+                });
+            } else {
+                // Create a new conversation
+                createNewConversation();
+            }
+        });
+    </script>
+</body>
+</html>
